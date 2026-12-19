@@ -1,0 +1,99 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.pnp.loader.mjs
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+/dist
+
+# misc
+.DS_Store
+*.pem
+*.log
+*.tmp
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# local env files
+.env*.local
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# prisma
+/generated/prisma
+/prisma/*.db
+/prisma/*.sqlite
+
+# AI assistants
+/.claude/
+/.agents/
+/.windsurf/
+/.cursor/
+/.vscode/
+
+# uploads (همه فایل‌های آپلودی)
+/uploads/
+/uploads/**
+!/uploads/.gitkeep
+
+# public uploads (عکس‌های محصولات)
+/public/uploads/
+/public/uploads/**
+!/public/uploads/.gitkeep
+
+/storage
+/storage/products
+/storage/products/**
+!/storage/products/.gitkeep
+
+# temp files
+/tmp
+/temp
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# build tools
+.eslintcache
+.stylelintcache
+
+# storybook
+/storybook-static
+
+# cypress
+/cypress/videos/
+/cypress/screenshots/
+
+.env

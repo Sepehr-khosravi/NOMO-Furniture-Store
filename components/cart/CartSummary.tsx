@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+
+type Product = {
+  price: number | string;
+  offer?: number | string | null;
+};
+
+type CartItem = {
+  quantity: number;
+  product: Product;
+};
+
+type Props = {
+  items: CartItem[];
+};
+
+function formatPrice(value: number) {
+  return new Intl.NumberFormat("fa-IR").format(value);
+}
+
+export default function CartSummary({ items }: Props) {
+  // قیمت کل بدون تخفیف
+  const originalTotal = items.reduce((total, item) => {
+    const price = Number(item.product.price) || 0;
+    return total + price * item.quantity;
+  }, 0);
+
+  // قیمت کل با تخفیف درصدی (فرمول صحیح)
+  const finalTotal = items.reduce((total, item) => {
+    const price = Number(item.product.price) || 0;
+    const offer = Number(item.product.offer) || 0; // تبدیل به عدد (اگر null یا undefined بود، 0 می‌شود)
+
+    // اگر تخفیف معتبر (بیشتر از 0 و کمتر از 100) باشد:
+    const discountAmount = offer > 0 && offer <= 100 ? (price * offer) / 100 : 0;
+    const finalPrice = price - discountAmount;
+
+    return total + finalPrice * item.quantity;
+  }, 0);
+
+  // مبلغ کل تخفیف
+  const discount = originalTotal - finalTotal;
+
+  return (
+    <aside className="em-panel sticky top-6 p-5 sm:p-6">
+      <div className="mb-6">
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+          Order Summary
+        </span>
+        <h2 className="mt-2 text-lg font-bold text-black">خلاصه سفارش</h2>
+      </div>
+
+      <div className="space-y-4 text-xs">
+        <div className="flex items-center justify-between">
+          <span className="text-neutral-500">قیمت محصولات</span>
+          <span className="font-semibold text-black">
+            {formatPrice(originalTotal)} تومان
+          </span>
+        </div>
+
+        {discount > 0 && (
+          <div className="flex items-center justify-between">
+            <span className="text-neutral-500">تخفیف</span>
+            <span className="font-semibold text-black">
+              − {formatPrice(discount)} تومان
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="my-6 h-px bg-neutral-200" />
+
+      <div className="flex items-end justify-between">
+        <span className="text-xs font-medium text-neutral-500">مبلغ نهایی</span>
+        <div className="text-left">
+          <p className="text-xl font-bold tracking-tight text-black">
+            {formatPrice(finalTotal)}
+          </p>
+          <p className="mt-1 text-[9px] text-neutral-400">تومان</p>
+        </div>
+      </div>
+
+      <Link
+        href="/checkout"
+        className="em-button-primary mt-7 w-full"
+      >
+        ادامه و ثبت سفارش
+        <ArrowLeft size={15} />
+      </Link>
+
+      <Link
+        href="/products"
+        className="mt-3 flex h-11 items-center justify-center rounded-xl text-xs font-bold text-[var(--muted)] transition hover:bg-white hover:text-[var(--ink)]"
+      >
+        ادامه خرید
+      </Link>
+    </aside>
+  );
+}

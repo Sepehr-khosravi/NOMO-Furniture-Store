@@ -1,0 +1,180 @@
+services:
+
+  # =========================================================
+  # Migration
+  # =========================================================
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+        REDIS_URL: ${REDIS_URL}
+        DATABASE_URL: ${DATABASE_URL}
+        JWT_SECRET: ${JWT_SECRET}
+        OTP_SECRET: ${OTP_SECRET}
+        ZARINPAL_BASE_URL: ${ZARINPAL_BASE_URL}
+        ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID}
+        ZARINPAL_AMOUNT_MULTIPLIER: ${ZARINPAL_AMOUNT_MULTIPLIER}
+        TOROB_TOKEN_VERSION: ${TOROB_TOKEN_VERSION}
+        TOROB_PUBLIC_KEY: ${TOROB_PUBLIC_KEY}
+
+    command: npx prisma migrate deploy
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - app-network
+
+
+  # =========================================================
+  # Next.js
+  # =========================================================
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+        REDIS_URL: ${REDIS_URL}
+        DATABASE_URL: ${DATABASE_URL}
+        JWT_SECRET: ${JWT_SECRET}
+        OTP_SECRET: ${OTP_SECRET}
+        ZARINPAL_BASE_URL: ${ZARINPAL_BASE_URL}
+        ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID}
+        ZARINPAL_AMOUNT_MULTIPLIER: ${ZARINPAL_AMOUNT_MULTIPLIER}
+        TOROB_TOKEN_VERSION: ${TOROB_TOKEN_VERSION}
+        TOROB_PUBLIC_KEY: ${TOROB_PUBLIC_KEY}
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+
+    volumes:
+      # Persistent file storage.
+      #
+      # Host:
+      #   ${UPLOADS_HOST_PATH}
+      #
+      # Container:
+      #   /app/storage
+      #
+      - ${UPLOADS_HOST_PATH}:/app/storage
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+      redis:
+        condition: service_healthy
+
+    networks:
+      - app-network
+
+
+  # =========================================================
+  # PostgreSQL
+  # =========================================================
+
+  postgres:
+    image: postgres:17-alpine
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    networks:
+      - app-network
+
+
+  # =========================================================
+  # Redis
+  # =========================================================
+
+  redis:
+    image: redis:7-alpine
+
+    restart: unless-stopped
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "redis-cli",
+          "ping"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+    ports:
+      - "127.0.0.1:6379:6379"
+
+    networks:
+      - app-network
+
+
+# =========================================================
+# Networks
+# =========================================================
+
+networks:
+  app-network:
+    driver: bridge
+
+
+# =========================================================
+# Volumes
+# =========================================================
+
+volumes:
+  postgres_data:
+
+  redis_data:
