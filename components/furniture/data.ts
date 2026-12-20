@@ -15,10 +15,10 @@ export type FurnitureProduct = {
 };
 
 export const categories = [
-  { id: "living", title: "مبلمان و نشیمن", en: "LIVING", image: "/furniture/sofa.jpg", count: "۱۲ مدل" },
-  { id: "dining", title: "میز و صندلی", en: "DINING", image: "/furniture/dining.jpg", count: "۱۸ مدل" },
-  { id: "storage", title: "کنسول و کمد", en: "STORAGE", image: "/furniture/sideboard.jpg", count: "۹ مدل" },
-  { id: "accent", title: "صندلی و دکور", en: "ACCENT", image: "/furniture/chair.jpg", count: "۲۴ مدل" },
+  { id: "living", title: "مبلمان و نشیمن", en: "LIVING", image: "/furniture/sofa.webp", count: "۱۲ مدل" },
+  { id: "dining", title: "میز و صندلی", en: "DINING", image: "/furniture/dining.webp", count: "۱۸ مدل" },
+  { id: "storage", title: "کنسول و کمد", en: "STORAGE", image: "/furniture/sideboard.webp", count: "۹ مدل" },
+  { id: "accent", title: "صندلی و دکور", en: "ACCENT", image: "/furniture/chair.webp", count: "۲۴ مدل" },
 ];
 
 export const products: FurnitureProduct[] = [
